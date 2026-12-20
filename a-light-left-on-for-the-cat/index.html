@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="google" content="notranslate">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <title>A Light Left On for the Cat — YOSHI / DIORAMAS</title>
+  <meta name="description" content="DIORAMAS No. 01 — A rainy ferry landing after the last boat, floating in black: a shelter lamp left on for a tuxedo cat, a mercury light over the stone steps and a red harbour beacon. Rendered in real time with Three.js and WebGL 2.">
+  <meta name="author" content="Yoshi">
+  <link rel="canonical" href="https://yoshi-visuals.github.io/dioramas/a-light-left-on-for-the-cat/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YOSHI / DIORAMAS">
+  <meta property="og:title" content="A Light Left On for the Cat — YOSHI / DIORAMAS No. 01">
+  <meta property="og:description" content="A rainy ferry landing after the last boat, floating in black. A real-time WebGL 2 diorama: orbit, zoom and break it down into clay and wireframe.">
+  <meta property="og:url" content="https://yoshi-visuals.github.io/dioramas/a-light-left-on-for-the-cat/">
+  <meta property="og:image" content="https://yoshi-visuals.github.io/dioramas/a-light-left-on-for-the-cat/ogp.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A floating cross-section diorama of a rainy harbour at night with an amber shelter lamp, a teal mercury light and a red beacon on a pure black background.">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@yoshi_visuals">
+  <meta name="twitter:creator" content="@yoshi_visuals">
+  <meta name="twitter:title" content="A Light Left On for the Cat — YOSHI / DIORAMAS No. 01">
+  <meta name="twitter:description" content="A rainy ferry landing after the last boat, floating in black. A real-time WebGL 2 diorama.">
+  <meta name="twitter:image" content="https://yoshi-visuals.github.io/dioramas/a-light-left-on-for-the-cat/ogp.jpg">
+  <meta name="twitter:image:alt" content="A floating cross-section diorama of a rainy harbour at night on a pure black background.">
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --ink: 236, 229, 214;
+      --dim: rgba(var(--ink), .5);
+      --soft: rgba(var(--ink), .7);
+      --full: rgba(var(--ink), .96);
+      --line: rgba(var(--ink), .2);
+      --font: "Helvetica Neue", "Neue Haas Grotesk Text", Helvetica, Arial, "Segoe UI", sans-serif;
+      --pad-x: max(22px, env(safe-area-inset-left), env(safe-area-inset-right));
+      --pad-top: max(18px, env(safe-area-inset-top));
+      --pad-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #000000; color: var(--soft); overscroll-behavior: none;
+      font: 400 10.5px/1.2 var(--font); letter-spacing: .24em; text-transform: uppercase;
+      -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+    a, button { color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+    button { all: unset; cursor: pointer; }
+    a { text-decoration: none; }
+    a, button { transition: color .35s ease, opacity .35s ease; }
+    a:hover, button:hover { color: var(--full); }
+    a:focus-visible, button:focus-visible { outline: 1px solid var(--line); outline-offset: 4px; }
+
+    #app { position: fixed; inset: 0; background: #000000; }
+    #app canvas { display: block; width: 100%; height: 100%; background: #000000; outline: none; touch-action: none; }
+
+    /* ---- Loading prelude / veil ---- */
+    .intro {
+      position: fixed; inset: 0; z-index: 30; display: grid; place-items: center;
+      background: #000000; pointer-events: none; transition: opacity 1.9s cubic-bezier(.45, 0, .2, 1) .45s;
+    }
+    .intro-inner { text-align: center; padding: 0 24px; transition: opacity 1.15s ease, filter 1.15s ease, letter-spacing 1.6s ease; }
+    .intro-title {
+      margin: 0; font-weight: 300; font-size: clamp(12px, 1.35vw, 15px); letter-spacing: .46em; line-height: 1.9;
+      color: var(--full); padding-left: .46em;
+    }
+    .intro-status {
+      margin: 22px 0 0; font-size: 9.5px; letter-spacing: .38em; color: var(--dim);
+      font-variant-numeric: tabular-nums; padding-left: .38em;
+    }
+    .intro-error { margin: 22px 0 0; font-size: 10px; letter-spacing: .16em; line-height: 1.8; color: var(--soft); text-transform: none; }
+    body.is-failed .intro-status { display: none; }
+    body.is-opening .intro-inner { opacity: 0; filter: blur(7px); letter-spacing: .06em; }
+    body.is-opening .intro { opacity: 0; }
+    body.is-revealed .intro { display: none; }
+
+    /* ---- Bars ---- */
+    .bar {
+      position: fixed; left: 0; right: 0; z-index: 20; padding-left: var(--pad-x); padding-right: var(--pad-x); transition: opacity .9s ease;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 12px rgba(0, 0, 0, .85); /* 明るい CLAY 断面や琥珀の石畳の上でも文字を埋もれさせない */
+    }
+    .bar-top { z-index: 35; top: 0; padding-top: var(--pad-top); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 28px; }
+    .group { display: flex; align-items: center; gap: 0 14px; white-space: nowrap; }
+    .sep { color: rgba(var(--ink), .28); }
+    .nav-home { color: var(--soft); }
+    .nav-title { color: var(--full); }
+    .links a { display: inline-flex; align-items: center; }
+    .links svg { width: 11px; height: 11px; fill: currentColor; }
+    .quality button { color: var(--dim); padding: 4px 0; }
+    .quality button[aria-pressed="true"] { color: var(--full); }
+    .quality .slash { color: rgba(var(--ink), .28); margin: 0 -6px; }
+
+    /* Pre-opening: only the way home and the external links, kept quiet */
+    .late { opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s linear 1.2s; }
+    body.is-open .late { opacity: 1; visibility: visible; transition: opacity 1.2s ease; }
+    body:not(.is-open) .early { opacity: .55; }
+
+    .bar-bottom {
+      bottom: 0; padding-bottom: var(--pad-bottom); display: grid;
+      grid-template-columns: 1fr auto 1fr; align-items: end; gap: 12px 20px;
+    }
+    .modes { grid-column: 2; display: flex; align-items: center; gap: 0 12px; }
+    .modes button { color: var(--dim); padding: 6px 0; position: relative; }
+    .modes button[aria-pressed="true"] { color: var(--full); }
+    .modes button[aria-pressed="true"]::after {
+      content: ""; position: absolute; left: 50%; bottom: -2px; width: 3px; height: 3px; margin-left: -3px;
+      border-radius: 50%; background: var(--full);
+    }
+    .modes .dot { color: rgba(var(--ink), .28); }
+    .controls { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 0 18px; }
+    .controls button { color: var(--dim); padding: 6px 0; display: inline-flex; align-items: center; }
+    .controls svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+    .stats {
+      grid-column: 1; grid-row: 1; justify-self: start; font: 9.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .06em; text-transform: none; color: var(--dim); display: none; padding: 6px 0;
+    }
+    body.is-debug .stats { display: block; }
+
+    /* Idle: step back, return on hover or any input */
+    body.is-open.is-idle .bar { opacity: .34; }
+    body.is-open.is-idle .bar:hover { opacity: 1; }
+
+    /* ---- Split ---- */
+    .split { position: fixed; inset: 0; z-index: 15; pointer-events: none; display: none; }
+    body.is-split .split { display: block; }
+    /* 縦ライン全長が掴める透明ヒット帯（上下バーの高さぶんは避け、カメラ操作と競合させない） */
+    .split-ui { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; }
+    .split-hit {
+      position: absolute; top: var(--split-top, 64px); bottom: var(--split-bottom, 64px); left: 0; width: 38px; margin-left: -19px;
+      pointer-events: auto; cursor: ew-resize; touch-action: none;
+    }
+    .split-line {
+      position: absolute; top: 0; bottom: 0; left: 0;
+      width: 1px; margin-left: -.5px; background: rgba(var(--ink), .42); pointer-events: none; transition: background .3s ease;
+    }
+    .split-hit:hover ~ .split-line, .split-ui.is-dragging .split-line { background: rgba(var(--ink), .7); }
+    .split-handle {
+      position: absolute; top: 50%; left: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+      border: 1px solid rgba(var(--ink), .55); background: rgba(0, 0, 0, .55); pointer-events: none;
+      display: grid; place-items: center; transition: border-color .3s ease, background .3s ease;
+    }
+    .split-hit:hover ~ .split-handle, .split-ui.is-dragging .split-handle { border-color: var(--full); background: rgba(0, 0, 0, .75); }
+    .split-handle svg { width: 16px; height: 16px; fill: none; stroke: var(--soft); stroke-width: 1.3; }
+    .split-label {
+      position: absolute; top: calc(50% - 50px); white-space: nowrap; font-size: 9.5px; line-height: 1;
+      padding: 6px 10px 6px calc(10px + .24em); border-radius: 999px; background: rgba(0, 0, 0, .72);
+      color: rgba(var(--ink), .86); transition: color .35s ease, background .35s ease, transform .35s ease;
+    }
+    .split-label.left { right: 100%; margin-right: 18px; pointer-events: auto; }
+    .split-label.left:hover { color: var(--full); background: rgba(0, 0, 0, .85); }
+    .split-label.right { left: 100%; margin-left: 18px; pointer-events: none; }
+    .split-label.left .swap { color: rgba(var(--ink), .5); margin-left: 6px; letter-spacing: 0; }
+    /* 端寄せ時: 画面外へ出るラベルを線の反対側へ退避し、段をずらして重なりを避ける */
+    .split-ui.is-near-left .split-label.left { right: auto; left: 100%; margin-right: 0; margin-left: 18px; transform: translateY(-34px); }
+    .split-ui.is-near-right .split-label.right { left: auto; right: 100%; margin-left: 0; margin-right: 18px; transform: translateY(34px); }
+
+    /* ---- Hint ---- */
+    .hint {
+      position: fixed; left: 0; right: 0; z-index: 19; text-align: center; pointer-events: none; color: var(--dim);
+      font-size: 9.5px; letter-spacing: .3em; bottom: calc(var(--pad-bottom) + 46px);
+      opacity: 0; transition: opacity 1.4s ease;
+    }
+    .hint.is-shown { opacity: 1; }
+
+    /* ---- Hidden UI (H) — nothing but the diorama ---- */
+    body.is-hidden .bar, body.is-hidden .split-ui, body.is-hidden .hint { opacity: 0 !important; visibility: hidden !important; transition: none !important; }
+    .restore { position: fixed; right: 0; bottom: 0; width: 64px; height: 64px; z-index: 40; display: none; }
+    body.is-hidden .restore { display: block; }
+
+    @media (max-width: 760px) {
+      .bar-top { gap: 10px; }
+      .bar-top .nav { flex: 1 1 100%; }
+      .bar-top .tools { flex: 1 1 100%; justify-content: space-between; }
+      .nav-title { white-space: normal; }
+    }
+    @media (max-width: 600px) {
+      :root { --pad-x: max(16px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+      html, body { font-size: 9.5px; letter-spacing: .2em; }
+      .bar-bottom { grid-template-columns: 1fr; justify-items: center; gap: 8px; }
+      .modes, .controls, .stats { grid-column: 1; justify-self: center; }
+      .stats { grid-row: auto; }
+      .hint { bottom: calc(var(--pad-bottom) + 72px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .intro, .intro-inner, .late, .bar, .hint { transition-duration: .01s !important; transition-delay: 0s !important; }
+    }
+  </style>
+  <noscript><style>.intro-status { display: none; }</style></noscript>
+</head>
+<body>
+  <div id="app" aria-label="A Light Left On for the Cat — interactive 3D diorama" role="img"></div>
+
+  <div class="intro" id="intro">
+    <div class="intro-inner">
+      <h1 class="intro-title">A Light Left On for the Cat</h1>
+      <p class="intro-status" id="intro-status" aria-live="polite">Loading <span id="intro-pct">00</span>%</p>
+      <p class="intro-error" id="intro-error" hidden></p>
+      <noscript><p class="intro-error">This diorama needs JavaScript and WebGL 2 to run.</p></noscript>
+    </div>
+  </div>
+
+  <header class="bar bar-top">
+    <nav class="group nav" aria-label="Collection">
+      <a class="nav-home early" href="../">‹ Dioramas</a>
+      <span class="sep late" aria-hidden="true">/</span>
+      <span class="nav-title late">A Light Left On for the Cat</span>
+    </nav>
+    <div class="group tools">
+      <div class="group quality late" role="group" aria-label="Render quality">
+        <button type="button" data-quality="lite" aria-pressed="false" title="Lighter rendering for phones and small screens">Lite</button>
+        <span class="slash" aria-hidden="true">/</span>
+        <button type="button" data-quality="high" aria-pressed="true" title="Full resolution rendering">High</button>
+        <span class="sep" aria-hidden="true">|</span>
+      </div>
+      <div class="group links early">
+        <a href="https://github.com/yoshi-visuals" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/yoshi-visuals/dioramas/tree/main/a-light-left-on-for-the-cat" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://x.com/yoshi_visuals" target="_blank" rel="noopener noreferrer" aria-label="X (@yoshi_visuals)" title="X @yoshi_visuals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <footer class="bar bar-bottom late">
+    <div class="stats" id="stats" aria-hidden="true"></div>
+    <div class="modes" role="group" aria-label="Breakdown">
+      <button type="button" data-mode="final" aria-pressed="true" title="Final render (1)">Final</button><span class="dot" aria-hidden="true">·</span>
+      <button type="button" data-mode="clay" aria-pressed="false" title="Clay render (2)">Clay</button><span class="dot" aria-hidden="true">·</span>
+      <button type="button" data-mode="wire" aria-pressed="false" title="Hidden-line wireframe (3)">Wire</button><span class="dot" aria-hidden="true">·</span>
+      <button type="button" data-mode="split" aria-pressed="false" title="Split comparison (4)">Split</button>
+    </div>
+    <div class="controls">
+      <button type="button" data-action="reset" title="Reset view (R)">Reset</button>
+      <button type="button" data-action="fullscreen" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button type="button" data-action="hide" title="Hide interface (H)">Hide</button>
+    </div>
+  </footer>
+
+  <div class="split" aria-hidden="true">
+    <div class="split-ui" id="split-ui">
+      <div class="split-hit" id="split-hit" title="Drag to compare"></div>
+      <div class="split-line"></div>
+      <div class="split-handle" id="split-handle"><svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div>
+      <button type="button" class="split-label left" id="split-alt" tabindex="-1" title="Switch between wireframe and clay">Wire<span class="swap">⇄</span></button>
+      <span class="split-label right">Final</span>
+    </div>
+  </div>
+
+  <div class="hint" id="hint" aria-hidden="true"></div>
+  <div class="restore" id="restore" title="Show interface (H)"></div>
+
+  <script>
+    // Prelude: before app.min.js arrives, ease 00% → 09% so the counter is alive from the first frame.
+    (function () {
+      var pct = document.getElementById('intro-pct'), t0 = performance.now(), raf = 0, value = 0;
+      function frame(now) {
+        value = 9 * (1 - Math.exp(-(now - t0) / 1400));
+        pct.textContent = ('0' + Math.floor(value)).slice(-2);
+        raf = requestAnimationFrame(frame);
+      }
+      raf = requestAnimationFrame(frame);
+      window.__prelude = {
+        take: function () { cancelAnimationFrame(raf); return value; },
+        fail: function (message) {
+          cancelAnimationFrame(raf);
+          var error = document.getElementById('intro-error');
+          error.textContent = message;
+          error.hidden = false;
+          document.body.classList.add('is-failed');
+        }
+      };
+    })();
+  </script>
+  <script defer src="./app.min.js?v=dcf80e4a" onerror="__prelude.fail('The diorama could not be loaded. Please reload the page.')"></script>
+</body>
+</html>
