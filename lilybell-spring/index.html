@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="google" content="notranslate">
+  <meta name="theme-color" content="#d8d2c6">
+  <meta name="format-detection" content="telephone=no">
+  <title>LILYBELL SPRING — YOSHI / DIORAMAS</title>
+  <meta name="description" content="DIORAMAS No. 02 — A spring garden in miniature on warm washi paper: a hooded traveler with a crystal staff, a babbling brook, an ember pot, a cedar crate, a beetle, mushrooms and a stone bell gate. Rendered in real time with Three.js and WebGL 2.">
+  <meta name="author" content="Yoshi">
+  <link rel="canonical" href="https://yoshi-visuals.github.io/dioramas/lilybell-spring/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YOSHI / DIORAMAS">
+  <meta property="og:title" content="LILYBELL SPRING — YOSHI / DIORAMAS No. 02">
+  <meta property="og:description" content="A spring garden in miniature, in morning, golden hour and twilight light. A real-time WebGL 2 diorama: orbit, zoom, tap it awake and break it down into clay and wireframe.">
+  <meta property="og:url" content="https://yoshi-visuals.github.io/dioramas/lilybell-spring/">
+  <meta property="og:image" content="https://yoshi-visuals.github.io/dioramas/lilybell-spring/ogp.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A miniature spring garden diorama on warm washi paper with a hooded traveler, a brook, an ember pot and a stone bell gate.">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@yoshi_visuals">
+  <meta name="twitter:creator" content="@yoshi_visuals">
+  <meta name="twitter:title" content="LILYBELL SPRING — YOSHI / DIORAMAS No. 02">
+  <meta name="twitter:description" content="A spring garden in miniature, in morning, golden hour and twilight light. A real-time WebGL 2 diorama.">
+  <meta name="twitter:image" content="https://yoshi-visuals.github.io/dioramas/lilybell-spring/ogp.jpg">
+  <meta name="twitter:image:alt" content="A miniature spring garden diorama on warm washi paper.">
+  <link rel="icon" href="data:,">
+  <style>
+    /* UI palette: registered so a light-mood or mode change cross-fades the whole interface (0.9 s). */
+    @property --ink { syntax: "<color>"; inherits: true; initial-value: #3a3129; }
+    @property --glass { syntax: "<color>"; inherits: true; initial-value: rgba(250, 246, 238, 0.62); }
+    @property --glass-on { syntax: "<color>"; inherits: true; initial-value: rgba(250, 246, 238, 0.92); }
+    @property --hair { syntax: "<color>"; inherits: true; initial-value: rgba(255, 255, 255, 0.5); }
+    @property --shade { syntax: "<color>"; inherits: true; initial-value: rgba(40, 30, 20, 0.1); }
+    @property --halo { syntax: "<color>"; inherits: true; initial-value: rgba(250, 246, 238, 0.75); }
+    /* Frameless bar text: a two-layer halo (tight + soft) instead of a capsule behind it */
+    @property --halo-a { syntax: "<color>"; inherits: true; initial-value: rgba(246, 241, 231, 0.85); }
+    @property --halo-b { syntax: "<color>"; inherits: true; initial-value: rgba(246, 241, 231, 0.72); }
+    @property --halo-r { syntax: "<length>"; inherits: true; initial-value: 10px; }
+
+    :root {
+      --ink: #3a3129;
+      --glass: rgba(250, 246, 238, 0.56);
+      --glass-on: rgba(250, 246, 238, 0.9);
+      --hair: rgba(255, 255, 255, 0.42);
+      --shade: rgba(40, 30, 20, 0.08);
+      --halo: rgba(250, 246, 238, 0.75);
+      --halo-a: rgba(246, 241, 231, 0.85);
+      --halo-b: rgba(246, 241, 231, 0.72);
+      --halo-r: 10px;
+      --font: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --pad-x: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
+      --pad-top: max(14px, env(safe-area-inset-top));
+      --pad-bottom: max(10px, env(safe-area-inset-bottom));
+      --row-h: 28px;
+      --dock-bottom: calc(var(--pad-bottom) + var(--row-h) + 4px);
+    }
+    /* Morning (default) · Golden hour: dark brown ink, pale washi halo · Twilight / Wire: pale ink, dark double halo */
+    body[data-ui="golden"] {
+      --ink: #3b2a1c; --glass: rgba(253, 241, 222, 0.56); --glass-on: rgba(253, 243, 228, 0.9);
+      --hair: rgba(255, 246, 230, 0.46); --shade: rgba(60, 34, 12, 0.1); --halo: rgba(253, 241, 222, 0.75);
+      --halo-a: rgba(250, 238, 218, 0.85); --halo-b: rgba(250, 238, 218, 0.72);
+    }
+    body[data-ui="twilight"] {
+      --ink: #eef1f8; --glass: rgba(22, 28, 46, 0.5); --glass-on: rgba(48, 58, 90, 0.88);
+      --hair: rgba(214, 226, 255, 0.16); --shade: rgba(4, 6, 14, 0.22); --halo: rgba(10, 14, 26, 0.65);
+      --halo-a: rgba(6, 10, 18, 0.88); --halo-b: rgba(6, 10, 18, 0.78); --halo-r: 12px;
+    }
+    body[data-ui="wire"] {
+      --ink: #e6ebf3; --glass: rgba(15, 19, 27, 0.56); --glass-on: rgba(44, 52, 70, 0.9);
+      --hair: rgba(200, 214, 240, 0.14); --shade: rgba(0, 0, 0, 0.26); --halo: rgba(0, 0, 0, 0.65);
+      --halo-a: rgba(6, 10, 18, 0.88); --halo-b: rgba(6, 10, 18, 0.78); --halo-r: 12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none;
+      background: #d8d2c6; color: var(--ink); font: 600 9.5px/1 var(--font); letter-spacing: 0.2em; text-transform: uppercase;
+      -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: none;
+    }
+    /* Light moods cross-fade the interface over 0.9 s (the 3D light takes 1.1 s). A breakdown mode change swaps the
+       3D background in one frame, so while ui.js holds .is-snap the same palette change runs in 0.15 s instead. */
+    body {
+      transition-property: --ink, --glass, --glass-on, --hair, --shade, --halo, --halo-a, --halo-b, --halo-r;
+      transition-duration: 0.9s; transition-timing-function: ease;
+    }
+    body.is-snap { transition-duration: 0.15s; }
+    a, button { color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+    button { appearance: none; border: 0; margin: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    a { text-decoration: none; }
+    a:focus-visible, button:focus-visible { outline: 1px solid color-mix(in srgb, var(--ink) 50%, transparent); outline-offset: 3px; border-radius: 4px; }
+
+    #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: grab; }
+    #view:active { cursor: grabbing; }
+
+    /* ---- Loading prelude: washi veil, title, LOADING xx% ---- */
+    .intro {
+      position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: #d8d2c6;
+      pointer-events: none; transition: opacity 1.7s cubic-bezier(0.45, 0, 0.2, 1);
+    }
+    .intro-inner { text-align: center; padding: 0 24px; transition: opacity 1.1s ease, filter 1.1s ease, letter-spacing 1.5s ease; }
+    .intro-title {
+      margin: 0; font: 600 clamp(13px, 1.45vw, 17px)/1.9 var(--font); letter-spacing: 0.52em; padding-left: 0.52em; color: #3a3129;
+    }
+    .intro-status {
+      margin: 18px 0 0; font-size: 9.5px; letter-spacing: 0.38em; padding-left: 0.38em; color: rgba(58, 49, 41, 0.55);
+      font-variant-numeric: tabular-nums;
+    }
+    .intro-error {
+      margin: 20px auto 0; max-width: 34em; font: 500 11px/1.8 var(--font); letter-spacing: 0.06em; text-transform: none; color: rgba(58, 49, 41, 0.85);
+    }
+    body.is-failed .intro-status { display: none; }
+    body.is-dissolving .intro-inner { opacity: 0; filter: blur(8px); letter-spacing: 0.08em; }
+    body.is-lifting .intro { opacity: 0; }
+    body.is-revealed .intro { display: none; }
+
+    /* ---- Bars: frameless type, readable on washi, wood, stone and the dark wireframe ---- */
+    .bar { position: fixed; left: 0; right: 0; z-index: 20; padding-left: var(--pad-x); padding-right: var(--pad-x); pointer-events: none; transition: opacity 0.9s ease; }
+    .bar > * { pointer-events: auto; }
+    /* Frameless groups: only type and icons float in the room (no capsule, border, shadow or blur behind them).
+       Every text node carries the halo itself, so an element can switch ink (.over-wire) on its own. */
+    .cap { display: inline-flex; align-items: center; gap: 0 14px; height: var(--row-h); white-space: nowrap; }
+    .bar a, .bar button, .bar span {
+      text-shadow: 0 1px 3px var(--halo-a), 0 0 var(--halo-r) var(--halo-b);
+      transition: color 0.12s ease, text-shadow 0.12s ease, opacity 0.2s ease;
+    }
+    .bar svg { filter: drop-shadow(0 1px 1.5px var(--halo-a)) drop-shadow(0 0 4px var(--halo-b)); transition: filter 0.12s ease; }
+    .cap a, .cap button { display: inline-flex; align-items: center; height: 100%; color: color-mix(in srgb, var(--ink) 82%, transparent); }
+    .cap a:hover, .cap button:hover { color: var(--ink); }
+    .sep, .slash, .dot-sep { color: color-mix(in srgb, var(--ink) 40%, transparent); }
+    .bar-top {
+      z-index: 35; top: 0; padding-top: var(--pad-top); display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 0 24px;
+    }
+    .nav { gap: 0 10px; }
+    .nav-title { color: var(--ink); }
+    .links { display: inline-flex; align-items: center; gap: 0 14px; height: 100%; }
+    .quality { display: inline-flex; align-items: center; gap: 0 6px; height: 100%; }
+    .cap .quality button, .cap #btn-sound { color: color-mix(in srgb, var(--ink) 60%, transparent); }
+    .cap .quality button[aria-pressed="true"], .cap #btn-sound[aria-pressed="true"] { color: var(--ink); }
+    .cap .quality button:hover, .cap #btn-sound:hover { color: var(--ink); }
+    #btn-sound, .modes button { position: relative; }
+    /* Active marker: a 3 px dot just under the cap height of the word (independent of the row height) */
+    #btn-sound[aria-pressed="true"]::after, .modes button[aria-pressed="true"]::after {
+      content: ""; position: absolute; left: 50%; top: calc(50% + 6.5px); width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%;
+      background: currentColor; box-shadow: 0 0 3px var(--halo-a);
+    }
+    .links-x svg { width: 10px; height: 10px; fill: currentColor; }
+
+    /* Before the opening: only the way home and the external links, quiet and without halo, in the very same places */
+    body:not(.is-open) .late { display: none !important; }
+    body.is-open .late { animation: lb-in 1.2s ease both; }
+    body:not(.is-open) .bar :is(a, button, span) { text-shadow: none; }
+    body:not(.is-open) .bar svg { filter: none; }
+    body:not(.is-open) .bar-top { opacity: 0.55; }
+    @keyframes lb-in { from { opacity: 0; } to { opacity: 1; } }
+
+    .bar-bottom {
+      bottom: 0; padding-bottom: var(--pad-bottom); display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 8px 20px;
+      opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+    }
+    body.is-open .bar-bottom { opacity: 1; visibility: visible; transition: opacity 1.2s ease; }
+    .modes { grid-column: 2; gap: 0 9px; }
+    .cap.modes button { color: color-mix(in srgb, var(--ink) 60%, transparent); }
+    .cap.modes button[aria-pressed="true"], .cap.modes button:hover { color: var(--ink); }
+    .controls { grid-column: 3; justify-self: end; gap: 0 18px; }
+    .controls svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+    .controls .ico-s { display: none; }
+
+    /* SPLIT in a light mood: elements over the dark WIRE half switch to pale ink and a dark halo (ui.js toggles it) */
+    .bar .over-wire { --ink: #e6ebf3; --halo-a: rgba(6, 10, 18, 0.88); --halo-b: rgba(6, 10, 18, 0.78); --halo-r: 12px; }
+    .stats {
+      grid-column: 1; grid-row: 1; justify-self: start; display: none; align-self: end; max-width: 100%;
+      padding: 7px 10px; border-radius: 8px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--hair);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      font: 500 9px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.02em; text-transform: none;
+      color: color-mix(in srgb, var(--ink) 82%, transparent); white-space: normal;
+    }
+    body.is-debug .stats:not(:empty) { display: block; }
+
+    /* ---- Viewing dock (light ×3 | views ×5 | auto orbit), just above the bottom bar ---- */
+    #dock {
+      position: fixed; left: 50%; bottom: var(--dock-bottom); transform: translateX(-50%); z-index: 20;
+      display: flex; align-items: center; gap: 2px; padding: 3px 6px; border-radius: 999px; white-space: nowrap;
+      background: var(--glass); box-shadow: inset 0 0 0 0.5px var(--hair), 0 1px 4px var(--shade);
+      -webkit-backdrop-filter: blur(12px) saturate(1.1); backdrop-filter: blur(12px) saturate(1.1);
+      opacity: 0; visibility: hidden; transition: opacity 1.2s ease 0.15s, visibility 0s linear 1.35s, background-color 0.12s ease;
+    }
+    /* Light-mood SPLIT over WIRE: thicken the warm glass a little so its dark half does not sink */
+    body.is-over-wire #dock, body.is-over-wire .split-label.left { --glass: color-mix(in srgb, var(--glass-on) 88%, transparent); }
+    body.is-open #dock { opacity: 1; visibility: visible; transition: opacity 1.2s ease 0.15s; }
+    #dock .grp { display: flex; align-items: center; gap: 2px; }
+    #dock .sep-v { width: 1px; height: 14px; margin: 0 4px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+    .ico, .dot {
+      display: grid; place-items: center; color: color-mix(in srgb, var(--ink) 62%, transparent);
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    .ico { width: 30px; height: 30px; border-radius: 50%; }
+    .ico svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+    .ico:hover { color: var(--ink); }
+    .ico[aria-pressed="true"] { background: var(--glass-on); color: var(--ink); box-shadow: 0 0 0 1px var(--hair); }
+    .dot { width: 20px; height: 30px; border-radius: 8px; }
+    .dot::before {
+      content: ""; display: block; width: 5px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 36%, transparent);
+      transition: width 0.28s ease, background-color 0.28s ease;
+    }
+    .dot:hover::before { background: color-mix(in srgb, var(--ink) 62%, transparent); }
+    .dot[aria-pressed="true"]::before { width: 13px; background: color-mix(in srgb, var(--ink) 88%, transparent); }
+    #btn-orbit[aria-pressed="true"] svg { animation: orbit-hint 2.4s ease-in-out infinite; }
+    @keyframes orbit-hint { 50% { transform: rotate(-24deg); } }
+
+    /* ---- Split: drag anywhere along the divider (38 px band between the top bar and the dock) ---- */
+    .split { position: fixed; inset: 0; z-index: 15; pointer-events: none; display: none; }
+    body.is-split.is-open .split { display: block; }
+    .split-ui { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; }
+    .split-hit {
+      position: absolute; top: var(--split-top, 64px); bottom: var(--split-bottom, 96px); left: 0; width: 38px; margin-left: -19px;
+      pointer-events: auto; cursor: ew-resize; touch-action: none;
+    }
+    .split-line {
+      position: absolute; top: 0; bottom: 0; left: 0; width: 1px; margin-left: -0.5px; pointer-events: none;
+      background: rgba(250, 246, 238, 0.72); box-shadow: 0 0 0 0.5px rgba(20, 16, 12, 0.22); transition: background 0.3s ease;
+    }
+    .split-hit:hover ~ .split-line, .split-ui.is-dragging .split-line { background: rgba(255, 252, 246, 0.95); }
+    .split-handle {
+      position: absolute; top: 50%; left: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; pointer-events: none;
+      display: grid; place-items: center; color: var(--ink); background: var(--glass); box-shadow: inset 0 0 0 1px var(--hair), 0 1px 6px var(--shade);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background 0.3s ease;
+    }
+    .split-hit:hover ~ .split-handle, .split-ui.is-dragging .split-handle { background: var(--glass-on); }
+    .split-handle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+    .split-label {
+      position: absolute; top: calc(50% - 52px); height: 24px; padding: 0 10px 0 calc(10px + 0.2em); border-radius: 999px; white-space: nowrap;
+      display: inline-flex; align-items: center; color: var(--ink); text-shadow: 0 0 6px var(--halo);
+      background: var(--glass); box-shadow: inset 0 0 0 1px var(--hair), 0 1px 5px var(--shade);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background 0.3s ease, transform 0.35s ease;
+    }
+    .split-label.left { right: 100%; margin-right: 16px; pointer-events: auto; cursor: pointer; }
+    .split-label.left:hover { background: var(--glass-on); }
+    .split-label.right { left: 100%; margin-left: 16px; pointer-events: none; }
+    .split-label .swap { margin-left: 6px; letter-spacing: 0; color: color-mix(in srgb, var(--ink) 55%, transparent); }
+    /* Near an edge: tuck the label inside, on the other side of the line, one row up / down */
+    .split-ui.is-near-left .split-label.left { right: auto; left: 100%; margin-right: 0; margin-left: 16px; transform: translateY(-32px); }
+    .split-ui.is-near-right .split-label.right { left: auto; right: 100%; margin-left: 0; margin-right: 16px; transform: translateY(32px); }
+
+    /* ---- First-visit hint ---- */
+    .hint {
+      position: fixed; left: 0; right: 0; z-index: 19; bottom: calc(var(--dock-bottom) + 46px); padding: 0 16px; text-align: center;
+      pointer-events: none; color: color-mix(in srgb, var(--ink) 78%, transparent); text-shadow: 0 0 6px var(--halo), 0 0 2px var(--halo);
+      font-size: 9px; letter-spacing: 0.26em; line-height: 1.6; opacity: 0; transition: opacity 1.4s ease;
+    }
+    .hint.is-shown { opacity: 1; }
+
+    /* ---- H: nothing but the diorama ---- */
+    body.is-hidden .bar, body.is-hidden #dock, body.is-hidden .split, body.is-hidden .hint {
+      opacity: 0 !important; visibility: hidden !important; transition: none !important; animation: none !important;
+    }
+    .restore { position: fixed; right: 0; bottom: 0; width: 64px; height: 64px; z-index: 40; display: none; cursor: pointer; }
+    body.is-hidden .restore { display: block; }
+
+    @media (hover: none) {
+      .ico { width: 32px; height: 32px; }
+      .dot { width: 22px; height: 32px; }
+    }
+    @media (max-width: 760px) {
+      .controls { gap: 0 2px; margin-right: -7px; }
+      .controls button { width: 30px; justify-content: center; }
+      .controls .lbl { display: none; }
+      .controls .ico-s { display: block; }
+    }
+    @media (max-width: 600px) {
+      :root {
+        --pad-x: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+        --pad-top: max(10px, env(safe-area-inset-top));
+        --pad-bottom: max(6px, env(safe-area-inset-bottom));
+        --row-h: 26px;
+      }
+      html, body { letter-spacing: 0.15em; font-size: 9px; }
+      /* Two quiet rows of type: the way home, then quality · sound on the left and the links flush right */
+      .bar-top { gap: 0; }
+      .bar-top .cap { flex: 1 1 100%; min-width: 0; }
+      .nav { gap: 0 8px; }
+      .tools { gap: 0 10px; }
+      .tools .sep-links { display: none; }
+      .links { margin-left: auto; gap: 0 12px; }
+      .nav-title { overflow: hidden; text-overflow: ellipsis; }
+      .bar-bottom { grid-template-columns: auto 1fr; gap: 0 12px; }
+      .modes { grid-column: 1; gap: 0 7px; }
+      .controls { grid-column: 2; }
+      .stats { position: fixed; left: var(--pad-x); right: var(--pad-x); bottom: calc(var(--dock-bottom) + 44px); grid-column: auto; grid-row: auto; justify-self: auto; }
+      .hint { bottom: calc(var(--dock-bottom) + 46px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body, .intro, .intro-inner, .bar, .bar-bottom, #dock, .hint, .ico, .dot, .dot::before { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+      body.is-open .late, #btn-orbit[aria-pressed="true"] svg { animation: none; }
+    }
+  </style>
+  <noscript><style>.intro-status { display: none; }</style></noscript>
+</head>
+<body data-ui="morning" data-mood="morning">
+  <canvas id="view" aria-label="LILYBELL SPRING — interactive 3D miniature diorama" role="img"></canvas>
+
+  <div class="intro" id="intro">
+    <div class="intro-inner">
+      <h1 class="intro-title">LILYBELL SPRING</h1>
+      <p class="intro-status" aria-live="polite">Loading <span id="intro-pct">00</span>%</p>
+      <p class="intro-error" id="intro-error" hidden></p>
+      <noscript><p class="intro-error">This diorama needs JavaScript and WebGL 2 to run.</p></noscript>
+    </div>
+  </div>
+
+  <header class="bar bar-top">
+    <nav class="cap nav" aria-label="Collection">
+      <a class="nav-home" href="../">‹ Dioramas</a>
+      <span class="sep late" aria-hidden="true">/</span>
+      <span class="nav-title late">Lilybell Spring</span>
+    </nav>
+    <div class="cap tools">
+      <div class="quality late" role="group" aria-label="Render quality">
+        <button type="button" data-quality="lite" aria-pressed="false" title="Lighter rendering: 30 fps, no lens blur">Lite</button>
+        <span class="slash" aria-hidden="true">/</span>
+        <button type="button" data-quality="high" aria-pressed="true" title="Full rendering: 60 fps, tilt-shift lens">High</button>
+      </div>
+      <span class="sep late" aria-hidden="true">·</span>
+      <button id="btn-sound" class="late" type="button" aria-pressed="false" title="Ambient sound (M)">Sound</button>
+      <span class="sep sep-links late" aria-hidden="true">·</span>
+      <span class="links">
+      <a href="https://github.com/yoshi-visuals" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/yoshi-visuals/dioramas" target="_blank" rel="noopener noreferrer">Repository</a>
+      <a class="links-x" href="https://x.com/yoshi_visuals" target="_blank" rel="noopener noreferrer" aria-label="X (@yoshi_visuals)" title="X @yoshi_visuals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+      </span>
+    </div>
+  </header>
+
+  <nav id="dock" aria-label="Viewing">
+    <div class="grp" role="group" aria-label="Light">
+      <button class="ico" type="button" data-mood="morning" aria-label="Morning light" title="Morning (L)" aria-pressed="true">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.6"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/></svg>
+      </button>
+      <button class="ico" type="button" data-mood="golden" aria-label="Golden hour light" title="Golden hour (L)" aria-pressed="false">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.4 10.6a3.6 3.6 0 0 1 7.2 0M2 10.6h12M4.6 13h6.8M8 3.4v1.5M3.2 5.6l1 1M12.8 5.6l-1 1"/></svg>
+      </button>
+      <button class="ico" type="button" data-mood="twilight" aria-label="Twilight light" title="Twilight (L)" aria-pressed="false">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.9 2.6a5.4 5.4 0 1 0 2.6 8.3A4.3 4.3 0 0 1 10.9 2.6z"/></svg>
+      </button>
+    </div>
+    <i class="sep-v" aria-hidden="true"></i>
+    <div class="grp" role="group" aria-label="Views">
+      <button class="dot" type="button" data-view="0" aria-label="Overview" title="Overview (1)" aria-pressed="true"></button>
+      <button class="dot" type="button" data-view="1" aria-label="Traveler and staff" title="Traveler and staff (2)" aria-pressed="false"></button>
+      <button class="dot" type="button" data-view="2" aria-label="Brook and ember pot" title="Brook and ember pot (3)" aria-pressed="false"></button>
+      <button class="dot" type="button" data-view="3" aria-label="Cedar crate" title="Cedar crate (4)" aria-pressed="false"></button>
+      <button class="dot" type="button" data-view="4" aria-label="Bell gate" title="Bell gate (5)" aria-pressed="false"></button>
+    </div>
+    <i class="sep-v" aria-hidden="true"></i>
+    <button id="btn-orbit" class="ico" type="button" aria-label="Auto orbit" title="Auto orbit (O)" aria-pressed="false">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8.6A5.3 5.3 0 1 1 11.4 4"/><path d="M11.6 1.6v2.6H9"/></svg>
+    </button>
+  </nav>
+
+  <footer class="bar bar-bottom">
+    <div class="stats" id="stats" aria-hidden="true"></div>
+    <div class="cap modes" role="group" aria-label="Breakdown">
+      <button type="button" data-mode="final" aria-pressed="true" title="Final render">Final</button><span class="dot-sep" aria-hidden="true">·</span>
+      <button type="button" data-mode="clay" aria-pressed="false" title="Clay render">Clay</button><span class="dot-sep" aria-hidden="true">·</span>
+      <button type="button" data-mode="wire" aria-pressed="false" title="Hidden-line wireframe">Wire</button><span class="dot-sep" aria-hidden="true">·</span>
+      <button type="button" data-mode="split" aria-pressed="false" title="Split comparison">Split</button>
+    </div>
+    <div class="cap controls">
+      <button type="button" data-action="reset" title="Reset view (R)" aria-label="Reset view"><svg class="ico-s" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.1 8.6A5 5 0 1 0 4.6 4.4"/><path d="M4.5 1.6v2.9h2.9"/></svg><span class="lbl">Reset</span></button>
+      <button type="button" data-action="hide" title="Hide interface (H)" aria-label="Hide interface"><svg class="ico-s" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.6 8s2.4-4.4 6.4-4.4S14.4 8 14.4 8 12 12.4 8 12.4 1.6 8 1.6 8z"/><circle cx="8" cy="8" r="1.9"/><path d="M2.6 13.4L13.4 2.6"/></svg><span class="lbl">Hide</span></button>
+      <button type="button" data-action="fullscreen" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg></button>
+    </div>
+  </footer>
+
+  <div class="split" aria-hidden="true">
+    <div class="split-ui" id="split-ui">
+      <div class="split-hit" id="split-hit" title="Drag to compare"></div>
+      <div class="split-line"></div>
+      <div class="split-handle"><svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></div>
+      <button type="button" class="split-label left" id="split-alt" tabindex="-1" title="Switch between wireframe and clay"><span id="split-alt-text">Wire</span><span class="swap">⇄</span></button>
+      <span class="split-label right">Final</span>
+    </div>
+  </div>
+
+  <div class="hint" id="hint" aria-hidden="true"></div>
+  <div class="restore" id="restore" title="Show interface (H)"></div>
+
+  <script>
+    // Prelude: before app.min.js arrives, ease 00% → 09% so the counter is alive from the first frame.
+    (function () {
+      var pct = document.getElementById('intro-pct'), t0 = performance.now(), raf = 0, value = 0;
+      function frame(now) {
+        value = 9 * (1 - Math.exp(-(now - t0) / 1400));
+        pct.textContent = ('0' + Math.floor(value)).slice(-2);
+        raf = requestAnimationFrame(frame);
+      }
+      raf = requestAnimationFrame(frame);
+      window.__prelude = {
+        take: function () { cancelAnimationFrame(raf); return value; },
+        fail: function (message) {
+          cancelAnimationFrame(raf);
+          var error = document.getElementById('intro-error');
+          error.textContent = message;
+          error.hidden = false;
+          document.body.classList.add('is-failed');
+        }
+      };
+    })();
+  </script>
+  <script defer src="./app.min.js?v=4c4acf1d" onerror="__prelude.fail('The diorama could not be loaded. Please reload the page.')"></script>
+</body>
+</html>

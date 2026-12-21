@@ -12,6 +12,7 @@ Every frame is drawn live on your device — no pre-recorded video and no genera
 | No. | Preview | Title | Renderer | Live Demo | Folder |
 | :-: | :-: | --- | :-: | :-: | --- |
 | 01 | <a href="https://yoshi-visuals.github.io/dioramas/a-light-left-on-for-the-cat/"><img src="a-light-left-on-for-the-cat/ogp.jpg" alt="A Light Left On for the Cat" width="160"></a> | **A LIGHT LEFT ON FOR THE CAT** | WebGL 2 | [Open](https://yoshi-visuals.github.io/dioramas/a-light-left-on-for-the-cat/) | [a-light-left-on-for-the-cat/](./a-light-left-on-for-the-cat/) |
+| 02 | <a href="https://yoshi-visuals.github.io/dioramas/lilybell-spring/"><img src="lilybell-spring/ogp.jpg" alt="Lilybell Spring" width="160"></a> | **LILYBELL SPRING** | WebGL 2 | [Open](https://yoshi-visuals.github.io/dioramas/lilybell-spring/) | [lilybell-spring/](./lilybell-spring/) |
 
 ## Controls
 
@@ -48,6 +49,7 @@ Three.js / WebGL 2 によって、ブラウザ上でリアルタイムに描画�
 | No. | プレビュー | タイトル | 描画 | ライブデモ | フォルダ |
 | :-: | :-: | --- | :-: | :-: | --- |
 | 01 | <a href="https://yoshi-visuals.github.io/dioramas/a-light-left-on-for-the-cat/"><img src="a-light-left-on-for-the-cat/ogp.jpg" alt="A Light Left On for the Cat" width="160"></a> | **A LIGHT LEFT ON FOR THE CAT** | WebGL 2 | [開く](https://yoshi-visuals.github.io/dioramas/a-light-left-on-for-the-cat/) | [a-light-left-on-for-the-cat/](./a-light-left-on-for-the-cat/) |
+| 02 | <a href="https://yoshi-visuals.github.io/dioramas/lilybell-spring/"><img src="lilybell-spring/ogp.jpg" alt="Lilybell Spring" width="160"></a> | **LILYBELL SPRING** | WebGL 2 | [開く](https://yoshi-visuals.github.io/dioramas/lilybell-spring/) | [lilybell-spring/](./lilybell-spring/) |
 
 ## 操作方法
 
