@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#91bab6">
+<title>The Quiet Fold — YOSHI / DIORAMAS</title>
+<meta name="description" content="A quiet miniature world hidden beneath a folded meadow — interactive real-time WebGL diorama. YOSHI / DIORAMAS No. 05.">
+<meta name="author" content="Yoshi">
+<link rel="canonical" href="https://yoshi-visuals.github.io/dioramas/the-quiet-fold/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YOSHI / DIORAMAS">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="The Quiet Fold — YOSHI / DIORAMAS No. 05">
+<meta property="og:description" content="A quiet miniature world hidden beneath a folded meadow — interactive real-time WebGL diorama.">
+<meta property="og:url" content="https://yoshi-visuals.github.io/dioramas/the-quiet-fold/">
+<meta property="og:image" content="https://yoshi-visuals.github.io/dioramas/the-quiet-fold/ogp.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Quiet Fold — YOSHI / DIORAMAS No. 05">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@yoshi_visuals">
+<meta name="twitter:creator" content="@yoshi_visuals">
+<meta name="twitter:title" content="The Quiet Fold — YOSHI / DIORAMAS No. 05">
+<meta name="twitter:description" content="A quiet miniature world hidden beneath a folded meadow — interactive real-time WebGL diorama.">
+<meta name="twitter:image" content="https://yoshi-visuals.github.io/dioramas/the-quiet-fold/ogp.jpg">
+<meta name="twitter:image:alt" content="The Quiet Fold miniature diorama">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg-final: #91bab6;
+    --bg-wire: #0f131b;
+    --ink: #17302d;
+    --ink-muted: rgba(23, 48, 45, 0.56);
+    --ink-strong: #0c201e;
+    --halo: 0 1px 6px rgba(232, 247, 244, 0.62), 0 0 14px rgba(145, 186, 182, 0.78);
+    --dot: #17302d;
+    --dot-shadow: 0 0 6px rgba(232, 247, 244, 0.72);
+    --ink-light: #e7eff7;
+    --ink-light-muted: rgba(231, 239, 247, 0.58);
+    --ink-light-strong: #ffffff;
+    --halo-dark: 0 1px 6px rgba(6, 10, 18, 0.88), 0 0 14px rgba(15, 19, 27, 0.92);
+    --dot-light: #e7eff7;
+    --dot-light-shadow: 0 0 6px rgba(6, 10, 18, 0.85);
+    --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    --pad-top: max(16px, env(safe-area-inset-top));
+    --pad-right: max(22px, env(safe-area-inset-right));
+    --pad-bottom: max(16px, env(safe-area-inset-bottom));
+    --pad-left: max(22px, env(safe-area-inset-left));
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-final);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  body.is-wire {
+    background: var(--bg-wire);
+    color: var(--ink-light);
+  }
+
+  #view {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+  }
+  #view:active { cursor: grabbing; }
+
+  /* -------------------------------- 自動開幕ベール */
+  #veil {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-final);
+    opacity: 1;
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #veil.is-revealing {
+    pointer-events: none;
+  }
+  #veil.is-fading {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #veil[hidden] { display: none; }
+
+  .veil-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 0 24px;
+    text-align: center;
+    transition: opacity 0.48s ease, filter 0.48s ease, transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #veil.is-revealing .veil-inner {
+    opacity: 0;
+    filter: blur(8px);
+    transform: scale(1.018);
+  }
+
+  .veil-title {
+    margin: 0;
+    font-size: clamp(15px, 2.2vw, 21px);
+    font-weight: 400;
+    letter-spacing: 0.36em;
+    text-indent: 0.36em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .veil-status {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-indent: 0.22em;
+    font-variant-numeric: tabular-nums;
+    text-transform: uppercase;
+    color: rgba(23, 48, 45, 0.66);
+  }
+
+  .veil-track {
+    width: 112px;
+    height: 1px;
+    background: rgba(23, 48, 45, 0.16);
+    overflow: hidden;
+  }
+  .veil-fill {
+    width: 100%;
+    height: 100%;
+    background: rgba(23, 48, 45, 0.72);
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 0.14s linear;
+  }
+
+  #veil.is-error .veil-track { display: none; }
+  #veil.is-error .veil-status {
+    color: #5b221a;
+    max-width: 360px;
+    line-height: 1.7;
+    letter-spacing: 0.12em;
+    text-indent: 0;
+  }
+
+  /* -------------------------------- HUD 共通 */
+  .hud-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+  }
+
+  #hud-top {
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: var(--pad-top) var(--pad-right) 10px var(--pad-left);
+  }
+
+  #hud-bottom {
+    bottom: 0;
+    z-index: 15;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 10px var(--pad-right) var(--pad-bottom) var(--pad-left);
+  }
+
+  .hud-brand,
+  .hud-nav,
+  .hud-controls,
+  .hud-links,
+  .hud-modes,
+  .hud-actions {
+    display: flex;
+    align-items: center;
+  }
+
+  .hud-brand { gap: 9px; min-width: 0; }
+  .hud-nav { gap: 11px; flex-shrink: 0; }
+  .hud-controls { gap: 10px; }
+  .hud-links { gap: 13px; }
+  .hud-modes { grid-column: 2; justify-self: center; gap: 10px; }
+  .hud-actions { grid-column: 3; justify-self: end; gap: 13px; }
+
+  .hud-stats {
+    grid-column: 1;
+    justify-self: start;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--ink-muted);
+    text-shadow: var(--halo);
+    transition: color 0.18s ease, text-shadow 0.18s ease;
+  }
+  .hud-stats[hidden] { display: none; }
+
+  .hud-link,
+  .hud-btn,
+  .hud-title,
+  .hud-sep,
+  .hud-dot-sep,
+  .hud-quality {
+    color: var(--ink);
+    text-shadow: var(--halo);
+    white-space: nowrap;
+    transition: color 0.18s ease, opacity 0.25s ease, text-shadow 0.18s ease;
+  }
+
+  .hud-sep,
+  .hud-dot-sep {
+    color: var(--ink-muted);
+    user-select: none;
+  }
+
+  .hud-link,
+  .hud-btn {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    padding: 5px 2px;
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .hud-link:hover,
+  .hud-btn:hover { color: var(--ink-strong); }
+
+  .hud-link:focus-visible,
+  .hud-btn:focus-visible,
+  .split-hit:focus-visible,
+  .split-pill-left:focus-visible {
+    outline: 1.5px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .hud-icon-link {
+    padding: 4px 2px;
+  }
+  .hud-icon-link svg,
+  .hud-btn svg {
+    display: block;
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+
+  /* LITE / HIGH 切替 */
+  .hud-quality {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .hud-quality .hud-btn {
+    padding: 5px 1px;
+    opacity: 0.46;
+  }
+  .hud-quality .hud-btn.is-active {
+    opacity: 1;
+  }
+  .hud-quality .hud-slash {
+    opacity: 0.36;
+    font-size: 9.5px;
+  }
+
+  /* MOTION トグル */
+  #btn-motion {
+    gap: 6px;
+  }
+  #btn-motion::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.92;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  #btn-motion.is-paused {
+    opacity: 0.48;
+  }
+  #btn-motion.is-paused::before {
+    opacity: 0.28;
+    transform: scale(0.75);
+  }
+
+  /* モードバー（下部に 3px ドット） */
+  .hud-mode-btn {
+    opacity: 0.56;
+    padding: 6px 2px 9px;
+  }
+  .hud-mode-btn:hover { opacity: 0.88; }
+  .hud-mode-btn.is-active { opacity: 1; }
+  .hud-mode-btn::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 1px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--dot);
+    box-shadow: var(--dot-shadow);
+    transform: translateX(-50%) scale(0);
+    opacity: 0;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, background-color 0.18s ease;
+  }
+  .hud-mode-btn.is-active::after {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+
+  /* アクションボタン（PC では文字表示、<=760px でアイコン化。全画面のみ PC/モバイル共通アイコン） */
+  .hud-action-btn {
+    opacity: 0.72;
+  }
+  .hud-action-btn:hover { opacity: 1; }
+  .hud-action-btn .btn-icon { display: none; }
+  .hud-action-btn[hidden] { display: none; }
+
+  .hud-fs-btn {
+    padding: 4px 2px;
+  }
+  .hud-fs-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .hud-fs-btn .icon-fs-exit { display: none; }
+  .hud-fs-btn[aria-pressed="true"] .icon-fs-enter { display: none; }
+  .hud-fs-btn[aria-pressed="true"] .icon-fs-exit { display: block; }
+
+  /* 開幕後に静かに現れる要素 */
+  .late {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.65s ease 0.12s, color 0.18s ease, text-shadow 0.18s ease;
+  }
+  .late * {
+    pointer-events: none;
+  }
+  body.is-revealed .late {
+    opacity: 1;
+  }
+  body.is-revealed .late.hud-btn,
+  body.is-revealed .late.hud-quality,
+  body.is-revealed .late.hud-quality .hud-btn,
+  body.is-revealed #hud-bottom .hud-btn {
+    pointer-events: auto;
+  }
+  body.is-revealed #btn-motion.is-paused {
+    opacity: 0.48;
+  }
+  body.is-revealed .hud-mode-btn { opacity: 0.56; }
+  body.is-revealed .hud-mode-btn:hover { opacity: 0.88; }
+  body.is-revealed .hud-mode-btn.is-active { opacity: 1; }
+  body.is-revealed .hud-action-btn { opacity: 0.72; }
+  body.is-revealed .hud-action-btn:hover { opacity: 1; }
+
+  /* WIRE 背景上・SPLIT 左側 WIRE 上の自動色反転 */
+  body.is-wire .hud-link,
+  body.is-wire .hud-btn,
+  body.is-wire .hud-title,
+  body.is-wire .hud-quality,
+  body.is-wire #hint,
+  .over-wire,
+  .over-wire .hud-btn {
+    color: var(--ink-light);
+    text-shadow: var(--halo-dark);
+  }
+  body.is-wire .hud-sep,
+  body.is-wire .hud-dot-sep,
+  body.is-wire .hud-stats,
+  body.is-wire .hud-stat-token,
+  .hud-sep.over-wire,
+  .hud-dot-sep.over-wire,
+  .hud-stats.over-wire,
+  .hud-stat-token.over-wire {
+    color: var(--ink-light-muted);
+    text-shadow: var(--halo-dark);
+  }
+  body.is-wire .hud-link:hover,
+  body.is-wire .hud-btn:hover,
+  .over-wire.hud-link:hover,
+  .over-wire.hud-btn:hover,
+  .over-wire .hud-btn:hover {
+    color: var(--ink-light-strong);
+  }
+  body.is-wire .hud-mode-btn::after,
+  .hud-mode-btn.over-wire::after {
+    background: var(--dot-light);
+    box-shadow: var(--dot-light-shadow);
+  }
+
+  /* -------------------------------- 初回操作ヒント */
+  #hint {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--pad-bottom) + 34px);
+    z-index: 14;
+    transform: translateX(-50%);
+    pointer-events: none;
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.20em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink);
+    text-shadow: var(--halo);
+    opacity: 0;
+    transition: opacity 0.6s ease, color 0.18s ease, text-shadow 0.18s ease;
+  }
+  body.is-revealed #hint.is-visible {
+    opacity: 0.68;
+  }
+  #hint[hidden] { display: none; }
+
+  /* -------------------------------- SPLIT UI */
+  #split-ui {
+    position: fixed;
+    inset: 0;
+    z-index: 12;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  #split-ui[hidden] { display: none; }
+
+  .split-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.54);
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.28);
+    transform: translateX(-0.5px);
+    pointer-events: none;
+  }
+
+  .split-hit {
+    position: absolute;
+    top: 56px;
+    bottom: 56px;
+    width: 38px;
+    transform: translateX(-50%);
+    cursor: ew-resize;
+    pointer-events: auto;
+    touch-action: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .split-handle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 22, 31, 0.46);
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #f1f6fb;
+    transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+  }
+  .split-hit:hover .split-handle,
+  .split-hit.is-dragging .split-handle {
+    transform: scale(1.06);
+    background: rgba(15, 22, 31, 0.64);
+    border-color: rgba(255, 255, 255, 0.72);
+  }
+  .split-handle svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+
+  .split-pill {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: 9.5px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #eef4fa;
+    background: rgba(15, 21, 30, 0.54);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.20);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .split-pill-left {
+    z-index: 14;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+  .split-pill-left:hover {
+    background: rgba(20, 29, 41, 0.74);
+    border-color: rgba(255, 255, 255, 0.50);
+  }
+  .split-pill-right {
+    z-index: 13;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  /* -------------------------------- UI 完全非表示 (H) */
+  body.is-hidden-ui #hud-top,
+  body.is-hidden-ui #hud-bottom,
+  body.is-hidden-ui #hint,
+  body.is-hidden-ui #split-ui {
+    opacity: 0 !important;
+    visibility: hidden;
+    pointer-events: none !important;
+  }
+  body.is-hidden-ui #hud-top *,
+  body.is-hidden-ui #hud-bottom *,
+  body.is-hidden-ui #split-ui * {
+    pointer-events: none !important;
+  }
+
+  #ui-restore {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  #ui-restore[hidden] { display: none; }
+
+  /* -------------------------------- レスポンシブ */
+  @media (max-width: 760px) {
+    :root {
+      --pad-top: max(14px, env(safe-area-inset-top));
+      --pad-right: max(16px, env(safe-area-inset-right));
+      --pad-bottom: max(14px, env(safe-area-inset-bottom));
+      --pad-left: max(16px, env(safe-area-inset-left));
+    }
+    .hud-action-btn .btn-label { display: none; }
+    .hud-action-btn .btn-icon { display: block; width: 14px; height: 14px; }
+    .hud-actions { gap: 10px; }
+    .hud-action-btn { padding: 6px; }
+  }
+
+  @media (max-width: 600px) {
+    :root {
+      --pad-top: max(12px, env(safe-area-inset-top));
+      --pad-right: max(14px, env(safe-area-inset-right));
+      --pad-bottom: max(13px, env(safe-area-inset-bottom));
+      --pad-left: max(14px, env(safe-area-inset-left));
+    }
+    .hud-bar {
+      font-size: 9.5px;
+      letter-spacing: 0.11em;
+    }
+    #hud-top {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+    }
+    .hud-brand {
+      gap: 7px;
+    }
+    .hud-nav {
+      width: 100%;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hud-nav-sep { display: none; }
+    .hud-controls { gap: 7px; }
+    .hud-links { gap: 10px; }
+    #hud-bottom {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hud-modes { gap: 7px; }
+    .hud-actions { gap: 6px; }
+    .hud-action-btn { padding: 4px; }
+    .split-hit { top: 76px; bottom: 54px; }
+    #stats {
+      position: fixed;
+      left: var(--pad-left);
+      bottom: calc(var(--pad-bottom) + 34px);
+      font-size: 8.5px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #veil,
+    .veil-inner,
+    .veil-fill,
+    .late,
+    #hint,
+    .hud-bar,
+    .hud-mode-btn::after {
+      transition: none !important;
+    }
+  }
+
+  noscript {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    background: #91bab6;
+    color: #17302d;
+    text-align: center;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="The Quiet Fold interactive 3D diorama"></canvas>
+
+<div id="veil" role="status" aria-live="polite">
+  <div class="veil-inner">
+    <h1 class="veil-title">THE QUIET FOLD</h1>
+    <p id="veil-status" class="veil-status">LOADING 00%</p>
+    <div class="veil-track" aria-hidden="true"><div id="veil-fill" class="veil-fill"></div></div>
+  </div>
+</div>
+
+<header id="hud-top" class="hud-bar">
+  <div class="hud-brand">
+    <a class="hud-link" href="../" data-split-track>‹ DIORAMAS</a>
+    <span class="hud-sep late" aria-hidden="true" data-split-track>/</span>
+    <span class="hud-title late" data-split-track>THE QUIET FOLD</span>
+  </div>
+  <nav class="hud-nav" aria-label="Controls and links">
+    <div class="hud-controls">
+      <span class="hud-quality late" role="group" aria-label="Quality profile" data-split-track>
+        <button id="btn-lite" class="hud-btn" type="button" data-quality="lite" aria-pressed="false">LITE</button>
+        <span class="hud-slash" aria-hidden="true">/</span>
+        <button id="btn-high" class="hud-btn is-active" type="button" data-quality="high" aria-pressed="true">HIGH</button>
+      </span>
+      <span class="hud-dot-sep late" aria-hidden="true" data-split-track>·</span>
+      <button id="btn-motion" class="hud-btn late" type="button" aria-pressed="true" title="Toggle motion (Space)" data-split-track>MOTION</button>
+    </div>
+    <span class="hud-dot-sep hud-nav-sep late" aria-hidden="true" data-split-track>·</span>
+    <div class="hud-links">
+      <a class="hud-link" href="https://github.com/yoshi-visuals" target="_blank" rel="noopener noreferrer" data-split-track>GITHUB</a>
+      <a class="hud-link" href="https://github.com/yoshi-visuals/dioramas/tree/main/the-quiet-fold" target="_blank" rel="noopener noreferrer" data-split-track>REPOSITORY</a>
+      <a class="hud-link hud-icon-link" href="https://x.com/yoshi_visuals" target="_blank" rel="noopener noreferrer" aria-label="X (@yoshi_visuals)" data-split-track>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+    </div>
+  </nav>
+</header>
+
+<div id="split-ui" hidden>
+  <div id="split-line" class="split-line" aria-hidden="true"></div>
+  <div id="split-hit" class="split-hit" role="slider" tabindex="0" aria-label="Split view divider" aria-valuemin="8" aria-valuemax="92" aria-valuenow="50">
+    <div class="split-handle" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 7 4 12 9 17"/>
+        <polyline points="15 7 20 12 15 17"/>
+      </svg>
+    </div>
+  </div>
+  <button id="split-pill-left" class="split-pill split-pill-left" type="button" title="Toggle left breakdown mode">WIRE ⇄</button>
+  <span id="split-pill-right" class="split-pill split-pill-right">FINAL</span>
+</div>
+
+<div id="hint" class="late" data-split-track hidden>DRAG TO ORBIT · SCROLL TO ZOOM</div>
+
+<footer id="hud-bottom" class="hud-bar late">
+  <div id="stats" class="hud-stats" hidden></div>
+  <div class="hud-modes" role="group" aria-label="Render mode">
+    <button class="hud-btn hud-mode-btn is-active" type="button" data-mode="final" aria-pressed="true" title="Final render (1)" data-split-track>FINAL</button>
+    <span class="hud-dot-sep" aria-hidden="true" data-split-track>·</span>
+    <button class="hud-btn hud-mode-btn" type="button" data-mode="clay" aria-pressed="false" title="Clay maquette (2)" data-split-track>CLAY</button>
+    <span class="hud-dot-sep" aria-hidden="true" data-split-track>·</span>
+    <button class="hud-btn hud-mode-btn" type="button" data-mode="wire" aria-pressed="false" title="Wireframe breakdown (3)" data-split-track>WIRE</button>
+    <span class="hud-dot-sep" aria-hidden="true" data-split-track>·</span>
+    <button class="hud-btn hud-mode-btn" type="button" data-mode="split" aria-pressed="false" title="Split comparison (4)" data-split-track>SPLIT</button>
+  </div>
+  <div class="hud-actions">
+    <button id="btn-reset" class="hud-btn hud-action-btn" type="button" aria-label="Reset camera" title="Reset camera (R)" data-split-track>
+      <span class="btn-label">RESET</span>
+      <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
+    </button>
+    <button id="btn-hide" class="hud-btn hud-action-btn" type="button" aria-label="Hide interface" title="Hide interface (H)" data-split-track>
+      <span class="btn-label">HIDE</span>
+      <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+    </button>
+    <button id="btn-fullscreen" class="hud-btn hud-action-btn hud-fs-btn" type="button" aria-label="Toggle fullscreen" aria-pressed="false" title="Toggle fullscreen" data-split-track>
+      <svg class="icon-fs-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M15 4h5v5"/><path d="M20 15v5h-5"/><path d="M9 20H4v-5"/></svg>
+      <svg class="icon-fs-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h5V4"/><path d="M15 4v5h5"/><path d="M20 15h-5v5"/><path d="M9 20v-5H4"/></svg>
+    </button>
+  </div>
+</footer>
+
+<button id="ui-restore" type="button" aria-label="Show interface" hidden></button>
+
+<noscript>
+  <div>THE QUIET FOLD</div>
+  <div>JAVASCRIPT AND WEBGL 2 ARE REQUIRED TO VIEW THIS INTERACTIVE 3D DIORAMA.</div>
+</noscript>
+
+<script>
+(function () {
+  var veil = document.getElementById('veil');
+  var statusEl = document.getElementById('veil-status');
+  var fillEl = document.getElementById('veil-fill');
+  var current = 0;
+  var takenOver = false;
+  var failed = false;
+  var rafId = 0;
+  var startTime = performance.now();
+
+  function paintProgress(pct) {
+    current = Math.max(0, Math.min(100, pct));
+    var shown = Math.floor(current);
+    var text = shown < 10 ? '0' + shown : String(shown);
+    if (statusEl) statusEl.textContent = 'LOADING ' + text + '%';
+    if (fillEl) fillEl.style.transform = 'scaleX(' + (current / 100).toFixed(4) + ')';
+  }
+
+  function renderProgress(pct) {
+    var clamped = Math.max(0, Math.min(100, pct));
+    if (clamped < current) return;
+    paintProgress(clamped);
+  }
+
+  function creep(now) {
+    if (takenOver || failed) return;
+    var elapsed = (now - startTime) / 1000;
+    var target = 9 * (1 - Math.exp(-elapsed * 1.4));
+    renderProgress(target);
+    if (current < 8.95) rafId = requestAnimationFrame(creep);
+  }
+  rafId = requestAnimationFrame(creep);
+
+  window.__PRELOADER = {
+    setProgress: function (pct) {
+      if (failed) return;
+      renderProgress(pct);
+    },
+    reset: function () {
+      failed = false;
+      takenOver = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      if (veil) {
+        veil.hidden = false;
+        veil.classList.remove('is-revealing', 'is-fading', 'is-error');
+      }
+      paintProgress(0);
+    },
+    takeOver: function () {
+      var shouldReset = takenOver || failed || current >= 100;
+      takenOver = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      if (shouldReset) {
+        failed = false;
+        paintProgress(0);
+      }
+      return current;
+    },
+    fail: function (message) {
+      failed = true;
+      takenOver = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      if (veil) {
+        veil.hidden = false;
+        veil.classList.remove('is-revealing', 'is-fading');
+        veil.classList.add('is-error');
+      }
+      if (statusEl) statusEl.textContent = message || 'UNABLE TO START DIORAMA';
+    }
+  };
+})();
+</script>
+<script src="./app.min.js?v=42ae0691" defer onerror="window.__PRELOADER&&window.__PRELOADER.fail('FAILED TO LOAD APPLICATION')"></script>
+</body>
+</html>

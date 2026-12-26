@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="google" content="notranslate">
+  <meta name="theme-color" content="#9cc5c5" id="meta-theme-color">
+  <title>The Traveling Pond — YOSHI / DIORAMAS</title>
+  <meta name="description" content="An interactive 3D miniature diorama by YOSHI — a translucent traveling pond drifting beneath a legged clay house with swimming fish, a wading bird, a mouse inside a glass dome, a turtle, a snail, a brass water gauge, and dripping lotus bowls.">
+  <meta name="author" content="Yoshi">
+  <link rel="canonical" href="https://yoshi-visuals.github.io/dioramas/the-traveling-pond/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YOSHI / DIORAMAS">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="The Traveling Pond — YOSHI / DIORAMAS No. 04">
+  <meta property="og:description" content="An interactive 3D miniature diorama by YOSHI — a translucent traveling pond drifting beneath a legged clay house with swimming fish, a wading bird, a mouse inside a glass dome, a turtle, a snail, a brass water gauge, and dripping lotus bowls.">
+  <meta property="og:url" content="https://yoshi-visuals.github.io/dioramas/the-traveling-pond/">
+  <meta property="og:image" content="https://yoshi-visuals.github.io/dioramas/the-traveling-pond/ogp.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Traveling Pond — interactive 3D miniature diorama by YOSHI">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@yoshi_visuals">
+  <meta name="twitter:creator" content="@yoshi_visuals">
+  <meta name="twitter:title" content="The Traveling Pond — YOSHI / DIORAMAS No. 04">
+  <meta name="twitter:description" content="An interactive 3D miniature diorama by YOSHI — a translucent traveling pond drifting beneath a legged clay house with swimming fish, a wading bird, a mouse inside a glass dome, a turtle, a snail, a brass water gauge, and dripping lotus bowls.">
+  <meta name="twitter:image" content="https://yoshi-visuals.github.io/dioramas/the-traveling-pond/ogp.jpg">
+  <meta name="twitter:image:alt" content="The Traveling Pond miniature diorama">
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg-studio: #9cc5c5;
+      --bg-wire: #0f131b;
+      --ink: rgba(16, 44, 46, 0.92);
+      --ink-muted: rgba(18, 48, 50, 0.72);
+      --ink-strong: #0d2729;
+      --halo: 0 0 12px rgba(156, 197, 197, 0.98), 0 0 4px rgba(236, 248, 248, 0.92), 0 1px 2px rgba(236, 248, 248, 0.82);
+      --wire-ink: rgba(238, 246, 252, 0.94);
+      --wire-ink-muted: rgba(216, 230, 240, 0.80);
+      --wire-ink-strong: #f6fbff;
+      --wire-halo: 0 0 12px rgba(8, 12, 20, 0.98), 0 0 4px rgba(8, 12, 20, 0.9), 0 1px 2px rgba(8, 12, 20, 0.85);
+      --pill-bg: rgba(226, 242, 241, 0.52);
+      --pill-border: rgba(20, 52, 54, 0.22);
+      --pill-bg-wire: rgba(18, 24, 34, 0.64);
+      --pill-border-wire: rgba(230, 240, 248, 0.24);
+      --hud-top-h: 52px;
+      --hud-bottom-h: 56px;
+      --split: 0.5;
+      --font-ui: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Inter", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-studio);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    body.mode-wire {
+      background: var(--bg-wire);
+      --ink: var(--wire-ink);
+      --ink-muted: var(--wire-ink-muted);
+      --ink-strong: var(--wire-ink-strong);
+      --halo: var(--wire-halo);
+    }
+
+    #stage {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      touch-action: none;
+      outline: none;
+    }
+
+    /* Opening veil */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: grid;
+      place-items: center;
+      background: var(--bg-studio);
+      transition: opacity 680ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .preloader-inner {
+      text-align: center;
+      padding: 24px;
+    }
+
+    .preloader-title {
+      margin: 0;
+      font-size: clamp(13px, 1.9vw, 16px);
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-indent: 0.3em;
+      color: #112d2f;
+      transition: opacity 540ms ease, filter 600ms ease, transform 600ms ease;
+    }
+
+    .preloader-status {
+      margin-top: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-indent: 0.16em;
+      font-variant-numeric: tabular-nums;
+      color: rgba(20, 50, 52, 0.68);
+      transition: opacity 420ms ease, filter 480ms ease;
+    }
+
+    #preloader.is-dissolving .preloader-title {
+      opacity: 0;
+      filter: blur(9px);
+      transform: scale(1.028);
+    }
+
+    #preloader.is-dissolving .preloader-status {
+      opacity: 0;
+      filter: blur(5px);
+    }
+
+    #preloader.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #preloader.is-error .preloader-status {
+      color: #5b2320;
+      letter-spacing: 0.04em;
+      text-indent: 0;
+      max-width: 340px;
+      line-height: 1.6;
+      font-family: var(--font-ui);
+    }
+
+    /* HUD chrome */
+    .hud-top,
+    .hud-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      pointer-events: none;
+      transition: opacity 280ms ease;
+    }
+
+    .hud-top {
+      z-index: 45;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: var(--hud-top-h);
+      padding: calc(14px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 10px calc(20px + env(safe-area-inset-left));
+    }
+
+    .late {
+      transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease, text-shadow 180ms ease;
+    }
+
+    body:not(.is-ready) .late {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body:not(.is-ready) .late * {
+      pointer-events: none;
+    }
+
+    body:not(.is-ready) .hud-top .hud-back,
+    body:not(.is-ready) .hud-top .hud-link {
+      opacity: 0.62;
+    }
+
+    body:not(.is-ready) .hud-top .hud-back:hover,
+    body:not(.is-ready) .hud-top .hud-link:hover {
+      opacity: 1;
+    }
+
+    .preloader-noscript {
+      margin: 14px auto 0;
+      max-width: 320px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #5b2320;
+    }
+
+    .hud-bottom {
+      bottom: 0;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      min-height: var(--hud-bottom-h);
+      padding: 10px calc(20px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+    }
+
+    .hud-brand,
+    .hud-actions,
+    .hud-modes,
+    .hud-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .hud-brand {
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .hud-actions {
+      gap: 11px;
+      justify-content: flex-end;
+    }
+
+    .hud-modes {
+      justify-self: center;
+      gap: 8px;
+    }
+
+    .hud-tools {
+      justify-self: end;
+      gap: 14px;
+    }
+
+    .hud-item {
+      pointer-events: auto;
+      color: var(--ink);
+      text-shadow: var(--halo);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      line-height: 1.2;
+      text-decoration: none;
+      background: transparent;
+      border: 0;
+      padding: 4px 2px;
+      margin: 0;
+      transition: color 180ms ease, opacity 180ms ease, text-shadow 180ms ease;
+    }
+
+    .hud-sep,
+    .hud-dot-sep,
+    .hud-slash {
+      pointer-events: none;
+      color: var(--ink-muted);
+      text-shadow: var(--halo);
+      font-size: 11px;
+      line-height: 1;
+      transition: color 180ms ease, text-shadow 180ms ease, opacity 480ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hud-quality {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .hud-slash {
+      font-size: 10px;
+      opacity: 0.65;
+    }
+
+    .hud-quality .hud-btn[aria-pressed="false"] {
+      opacity: 0.78;
+    }
+
+    .hud-quality .hud-btn[aria-pressed="false"]:hover {
+      opacity: 1;
+    }
+
+    .hud-quality .hud-btn[aria-pressed="true"] {
+      color: var(--ink-strong);
+      opacity: 1;
+    }
+
+    .hud-x-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+    }
+
+    .hud-x-link svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+      display: block;
+      filter: drop-shadow(0 0 6px rgba(156, 197, 197, 0.92)) drop-shadow(0 1px 2px rgba(236, 248, 248, 0.82));
+    }
+
+    body.mode-wire .hud-x-link svg,
+    .hud-x-link.over-wire svg {
+      filter: drop-shadow(0 0 6px rgba(8, 12, 20, 0.95));
+    }
+
+    .hud-title {
+      pointer-events: none;
+      color: var(--ink-strong);
+      letter-spacing: 0.17em;
+    }
+
+    .hud-back,
+    .hud-link,
+    .hud-btn,
+    .hud-mode,
+    .hud-icon-btn {
+      cursor: pointer;
+      color: var(--ink-muted);
+    }
+
+    .hud-back {
+      color: var(--ink);
+    }
+
+    .hud-back:hover,
+    .hud-link:hover,
+    .hud-btn:hover,
+    .hud-mode:hover,
+    .hud-icon-btn:hover,
+    .hud-btn.is-active,
+    .hud-mode.is-active {
+      color: var(--ink-strong);
+    }
+
+    .hud-btn:focus-visible,
+    .hud-link:focus-visible,
+    .hud-back:focus-visible,
+    .hud-mode:focus-visible,
+    .hud-icon-btn:focus-visible,
+    .split-pill-btn:focus-visible {
+      outline: 1.5px solid currentColor;
+      outline-offset: 3px;
+      border-radius: 3px;
+    }
+
+    .hud-btn[data-toggle] {
+      position: relative;
+    }
+
+    .hud-btn[data-toggle]::after,
+    .hud-mode::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -3px;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: currentColor;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+
+    .hud-mode {
+      position: relative;
+      padding: 4px 3px;
+    }
+
+    .hud-mode.is-active::after,
+    .hud-btn[data-toggle].is-active::after {
+      opacity: 1;
+    }
+
+    .hud-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+    }
+
+    .hud-icon-btn svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 1px 4px rgba(156, 197, 197, 0.65));
+    }
+
+    body.mode-wire .hud-icon-btn svg,
+    .hud-icon-btn.over-wire svg {
+      filter: drop-shadow(0 1px 6px rgba(8, 12, 20, 0.9));
+    }
+
+    .hud-stats {
+      pointer-events: none;
+      justify-self: start;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Per-element color inversion when positioned over WIRE half in SPLIT mode */
+    .hud-item.over-wire,
+    .hud-sep.over-wire,
+    .hud-dot-sep.over-wire,
+    .hud-slash.over-wire {
+      color: var(--wire-ink-muted);
+      text-shadow: var(--wire-halo);
+    }
+
+    .hud-title.over-wire,
+    .hud-back.over-wire,
+    .hud-stats.over-wire,
+    .hud-btn.is-active.over-wire,
+    .hud-quality .hud-btn[aria-pressed="true"].over-wire,
+    .hud-mode.is-active.over-wire,
+    .hud-item.over-wire:hover {
+      color: var(--wire-ink-strong);
+      text-shadow: var(--wire-halo);
+    }
+
+    /* First-time interaction hint */
+    #hint {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--hud-bottom-h) + 12px);
+      transform: translateX(-50%);
+      z-index: 18;
+      pointer-events: none;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--ink);
+      text-shadow: var(--halo);
+      opacity: 0;
+      transition: opacity 420ms ease, color 180ms ease, text-shadow 180ms ease;
+    }
+
+    #hint.is-visible {
+      opacity: 0.82;
+    }
+
+    #hint.over-wire {
+      color: var(--wire-ink);
+      text-shadow: var(--wire-halo);
+    }
+
+    /* HUD hidden state + 64x64 invisible bottom-right restore zone */
+    body.hud-hidden .hud-top,
+    body.hud-hidden .hud-bottom,
+    body.hud-hidden #hint {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.hud-hidden .hud-top .hud-item,
+    body.hud-hidden .hud-bottom .hud-item {
+      pointer-events: none;
+    }
+
+    body.hud-hidden #split-layer,
+    body.hud-hidden #split-grab,
+    body.hud-hidden .split-pill-btn {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    #hud-restore {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      width: 64px;
+      height: 64px;
+      z-index: 30;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    /* SPLIT overlay */
+    #split-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      transition: opacity 280ms ease;
+    }
+
+    .split-line {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: calc(var(--split, 0.5) * 100%);
+      width: 1px;
+      transform: translateX(-0.5px);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 0 8px rgba(15, 26, 32, 0.34);
+      pointer-events: none;
+    }
+
+    .split-grab {
+      position: fixed;
+      top: var(--hud-top-h);
+      bottom: var(--hud-bottom-h);
+      left: calc(var(--split, 0.5) * 100%);
+      width: 38px;
+      transform: translateX(-50%);
+      cursor: ew-resize;
+      touch-action: none;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      outline: none;
+      transition: opacity 280ms ease;
+    }
+
+    .split-handle {
+      width: 24px;
+      height: 36px;
+      border-radius: 12px;
+      background: rgba(242, 250, 250, 0.72);
+      border: 1px solid rgba(20, 52, 54, 0.24);
+      box-shadow: 0 4px 16px rgba(10, 24, 28, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #143638;
+      transition: transform 150ms ease, background 150ms ease, border-color 150ms ease;
+    }
+
+    .split-grab:hover .split-handle,
+    .split-grab:focus-visible .split-handle,
+    .split-grab.is-dragging .split-handle {
+      transform: scale(1.06);
+      background: rgba(250, 254, 254, 0.9);
+      border-color: rgba(20, 52, 54, 0.42);
+    }
+
+    .split-grab:focus-visible .split-handle {
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 4px 16px rgba(10, 24, 28, 0.3);
+    }
+
+    .split-handle svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .split-pills {
+      position: fixed;
+      top: calc(var(--hud-top-h) + 14px);
+      left: calc(var(--split, 0.5) * 100%);
+      pointer-events: none;
+    }
+
+    .split-pill {
+      position: absolute;
+      top: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      line-height: 1;
+      white-space: nowrap;
+      color: #112d2f;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 2px 10px rgba(12, 30, 32, 0.12);
+      transition: opacity 280ms ease, color 180ms ease, background 180ms ease, border-color 180ms ease;
+    }
+
+    .split-pill-btn {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .split-pill-btn:hover {
+      background: rgba(240, 250, 250, 0.78);
+    }
+
+    .split-pill.over-wire {
+      color: #f0f6fa;
+      background: var(--pill-bg-wire);
+      border-color: var(--pill-border-wire);
+      box-shadow: 0 2px 12px rgba(4, 8, 14, 0.42);
+    }
+
+    .split-pill-btn.over-wire:hover {
+      background: rgba(28, 36, 52, 0.84);
+    }
+
+    /* Default split pill placement: flanking divider */
+    .split-pills:not(.dock-left):not(.dock-right) #split-pill-left {
+      right: 12px;
+      left: auto;
+    }
+
+    .split-pills:not(.dock-left):not(.dock-right) #split-pill-right {
+      left: 12px;
+      right: auto;
+    }
+
+    /* Near left viewport edge: retreat both pills to right side, stacked vertically */
+    .split-pills.dock-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      transform: translateX(12px);
+    }
+
+    .split-pills.dock-right .split-pill {
+      position: static;
+    }
+
+    /* Near right viewport edge: retreat both pills to left side, stacked vertically */
+    .split-pills.dock-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      transform: translateX(calc(-100% - 12px));
+    }
+
+    .split-pills.dock-left .split-pill {
+      position: static;
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --hud-top-h: 72px;
+        --hud-bottom-h: 52px;
+      }
+
+      .hud-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left));
+      }
+
+      .hud-brand {
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .hud-sep {
+        display: none;
+      }
+
+      .hud-actions {
+        justify-content: space-between;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .hud-actions .hud-dot-sep {
+        display: none;
+      }
+
+      .hud-item {
+        font-size: 10px;
+        letter-spacing: 0.1em;
+      }
+
+      .hud-title {
+        font-size: 10.5px;
+        letter-spacing: 0.13em;
+      }
+
+      .hud-bottom {
+        grid-template-columns: 1fr auto;
+        padding: 8px calc(14px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+      }
+
+      .hud-modes {
+        justify-self: start;
+        gap: 5px;
+      }
+
+      .hud-tools {
+        gap: 10px;
+      }
+
+      .hud-stats {
+        position: fixed;
+        left: calc(14px + env(safe-area-inset-left));
+        bottom: calc(var(--hud-bottom-h) + 6px);
+        font-size: 9.5px;
+      }
+
+      #hint {
+        font-size: 9.5px;
+        letter-spacing: 0.12em;
+        bottom: calc(var(--hud-bottom-h) + 22px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #preloader,
+      .preloader-title,
+      .preloader-status,
+      .hud-top,
+      .hud-bottom,
+      .late,
+      #split-layer,
+      .split-grab,
+      .split-pill,
+      #hint,
+      .split-handle {
+        transition-duration: 120ms !important;
+      }
+
+      #preloader.is-dissolving .preloader-title,
+      #preloader.is-dissolving .preloader-status {
+        filter: none;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="The Traveling Pond interactive 3D diorama"></canvas>
+
+  <div id="preloader" role="status" aria-live="polite">
+    <div class="preloader-inner">
+      <h1 class="preloader-title">THE TRAVELING POND</h1>
+      <div class="preloader-status" id="preloader-status">LOADING 00%</div>
+      <noscript>
+        <style>#preloader-status { display: none; }</style>
+        <p class="preloader-noscript">JavaScript and WebGL 2 are required to view this 3D diorama.</p>
+      </noscript>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var el = document.getElementById('preloader');
+      var statusEl = document.getElementById('preloader-status');
+      var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var startedAt = performance.now();
+      var minDisplayMs = reduced ? 0 : 480;
+      var progress = 0;
+      var revealed = false;
+      var failed = false;
+
+      function renderProgress(val) {
+        if (failed || !statusEl) return;
+        var n = Math.max(0, Math.min(100, Math.round(val)));
+        statusEl.textContent = 'LOADING ' + (n < 10 ? '0' + n : String(n)) + '%';
+      }
+
+      var trickleTimer = setInterval(function () {
+        if (failed || revealed || progress >= 9) {
+          clearInterval(trickleTimer);
+          return;
+        }
+        progress = Math.min(9, progress + 1);
+        renderProgress(progress);
+      }, 95);
+
+      window.__PRELOADER = {
+        startedAt: startedAt,
+        setProgress: function (pct) {
+          if (failed || revealed) return;
+          var next = Math.max(progress, Math.min(100, Number(pct) || 0));
+          if (next >= 10) clearInterval(trickleTimer);
+          progress = next;
+          renderProgress(progress);
+        },
+        setError: function (msg) {
+          failed = true;
+          clearInterval(trickleTimer);
+          if (el) {
+            el.hidden = false;
+            el.classList.remove('is-dissolving', 'is-hidden');
+            el.classList.add('is-error');
+          }
+          if (statusEl) {
+            statusEl.textContent = String(msg || 'Failed to load diorama.');
+          }
+        },
+        reveal: function () {
+          if (failed || revealed) return Promise.resolve();
+          revealed = true;
+          clearInterval(trickleTimer);
+          progress = 100;
+          renderProgress(100);
+          var wait = Math.max(0, minDisplayMs - (performance.now() - startedAt));
+          return new Promise(function (resolve) {
+            setTimeout(function () {
+              if (!el) {
+                document.body.classList.add('is-ready');
+                return resolve();
+              }
+              el.classList.add('is-dissolving');
+              setTimeout(function () {
+                document.body.classList.add('is-ready');
+                el.classList.add('is-hidden');
+                setTimeout(function () {
+                  el.hidden = true;
+                  resolve();
+                }, reduced ? 130 : 700);
+              }, reduced ? 20 : 240);
+            }, wait);
+          });
+        },
+        hideImmediate: function () {
+          revealed = true;
+          failed = false;
+          clearInterval(trickleTimer);
+          progress = 100;
+          document.body.classList.add('is-ready');
+          if (el) {
+            el.classList.remove('is-dissolving', 'is-error');
+            el.classList.add('is-hidden');
+            el.hidden = true;
+          }
+        }
+      };
+    })();
+  </script>
+
+  <header class="hud-top">
+    <div class="hud-brand">
+      <a class="hud-item hud-back" href="../">‹ DIORAMAS</a>
+      <span class="hud-sep late" aria-hidden="true">/</span>
+      <span class="hud-item hud-title late">THE TRAVELING POND</span>
+    </div>
+    <nav class="hud-actions" aria-label="Controls and links">
+      <span class="hud-quality late" role="group" aria-label="Render quality">
+        <button type="button" class="hud-item hud-btn" id="btn-lite" data-toggle aria-pressed="false" title="Lite quality (1x DPR, 30 FPS)">LITE</button>
+        <span class="hud-slash" aria-hidden="true">/</span>
+        <button type="button" class="hud-item hud-btn is-active" id="btn-high" data-toggle aria-pressed="true" title="High quality (up to 2x DPR, 60 FPS)">HIGH</button>
+      </span>
+      <span class="hud-dot-sep late" aria-hidden="true">·</span>
+      <button type="button" class="hud-item hud-btn is-active late" id="btn-motion" data-toggle aria-pressed="true" title="Toggle motion (Space)">MOTION</button>
+      <span class="hud-dot-sep late" aria-hidden="true">·</span>
+      <a class="hud-item hud-link" href="https://github.com/yoshi-visuals" target="_blank" rel="noopener noreferrer">GITHUB</a>
+      <a class="hud-item hud-link" href="https://github.com/yoshi-visuals/dioramas/tree/main/the-traveling-pond" target="_blank" rel="noopener noreferrer">REPOSITORY</a>
+      <a class="hud-item hud-link hud-x-link" href="https://x.com/yoshi_visuals" target="_blank" rel="noopener noreferrer" aria-label="X (@yoshi_visuals)" title="X (@yoshi_visuals)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+    </nav>
+  </header>
+
+  <div id="split-layer" hidden>
+    <div class="split-line" aria-hidden="true"></div>
+    <div
+      class="split-grab"
+      id="split-grab"
+      role="slider"
+      tabindex="0"
+      aria-label="Split view divider position"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="50"
+    >
+      <div class="split-handle" aria-hidden="true">
+        <svg viewBox="0 0 16 16">
+          <path d="M6 4.5L2.5 8 6 11.5M10 4.5L13.5 8 10 11.5"/>
+        </svg>
+      </div>
+    </div>
+    <div class="split-pills" id="split-pills">
+      <button type="button" class="split-pill split-pill-btn" id="split-pill-left" aria-label="Switch left split pass between WIRE and CLAY">WIRE ⇄</button>
+      <span class="split-pill" id="split-pill-right">FINAL</span>
+    </div>
+  </div>
+
+  <div id="hint" aria-hidden="true"></div>
+
+  <footer class="hud-bottom late">
+    <div id="stats" class="hud-item hud-stats" hidden></div>
+
+    <div class="hud-modes" role="tablist" aria-label="Render mode">
+      <button type="button" class="hud-item hud-mode is-active" role="tab" aria-selected="true" data-mode="final" title="Final render (1)">FINAL</button>
+      <span class="hud-dot-sep" aria-hidden="true">·</span>
+      <button type="button" class="hud-item hud-mode" role="tab" aria-selected="false" data-mode="clay" title="Clay pass (2)">CLAY</button>
+      <span class="hud-dot-sep" aria-hidden="true">·</span>
+      <button type="button" class="hud-item hud-mode" role="tab" aria-selected="false" data-mode="wire" title="Wireframe pass (3)">WIRE</button>
+      <span class="hud-dot-sep" aria-hidden="true">·</span>
+      <button type="button" class="hud-item hud-mode" role="tab" aria-selected="false" data-mode="split" title="Split comparison (4)">SPLIT</button>
+    </div>
+
+    <div class="hud-tools">
+      <button type="button" class="hud-item hud-btn" id="btn-reset" title="Reset camera (R)">RESET</button>
+      <button type="button" class="hud-item hud-btn" id="btn-hide" title="Hide UI (H)">HIDE</button>
+      <button type="button" class="hud-item hud-icon-btn" id="btn-fullscreen" aria-label="Toggle fullscreen" title="Fullscreen">
+        <svg id="icon-fs-enter" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/>
+        </svg>
+        <svg id="icon-fs-exit" viewBox="0 0 16 16" aria-hidden="true" hidden>
+          <path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/>
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <button type="button" id="hud-restore" aria-label="Show interface" hidden></button>
+
+  <script defer src="./app.min.js?v=c52dc41a" onerror="window.__PRELOADER&&window.__PRELOADER.setError('The diorama could not be loaded. Please reload the page.')"></script>
+</body>
+</html>
