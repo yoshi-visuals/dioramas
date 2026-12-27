@@ -16,6 +16,7 @@ Every frame is drawn live on your device — no pre-recorded video and no genera
 | 03 | <a href="https://yoshi-visuals.github.io/dioramas/unwrapping-the-night/"><img src="unwrapping-the-night/ogp.jpg" alt="Unwrapping the Night" width="160"></a> | **UNWRAPPING THE NIGHT** | WebGL 2 | [Open](https://yoshi-visuals.github.io/dioramas/unwrapping-the-night/) | [unwrapping-the-night/](./unwrapping-the-night/) |
 | 04 | <a href="https://yoshi-visuals.github.io/dioramas/the-traveling-pond/"><img src="the-traveling-pond/ogp.jpg" alt="The Traveling Pond" width="160"></a> | **THE TRAVELING POND** | WebGL 2 | [Open](https://yoshi-visuals.github.io/dioramas/the-traveling-pond/) | [the-traveling-pond/](./the-traveling-pond/) |
 | 05 | <a href="https://yoshi-visuals.github.io/dioramas/the-quiet-fold/"><img src="the-quiet-fold/ogp.jpg" alt="The Quiet Fold" width="160"></a> | **THE QUIET FOLD** | WebGL 2 | [Open](https://yoshi-visuals.github.io/dioramas/the-quiet-fold/) | [the-quiet-fold/](./the-quiet-fold/) |
+| 06 | <a href="https://yoshi-visuals.github.io/dioramas/borrowed-mountains/"><img src="borrowed-mountains/ogp.jpg" alt="Borrowed Mountains" width="160"></a> | **BORROWED MOUNTAINS** | WebGL 2 | [Open](https://yoshi-visuals.github.io/dioramas/borrowed-mountains/) | [borrowed-mountains/](./borrowed-mountains/) |
 
 ## Controls
 
@@ -56,6 +57,7 @@ Three.js / WebGL 2 によって、ブラウザ上でリアルタイムに描画�
 | 03 | <a href="https://yoshi-visuals.github.io/dioramas/unwrapping-the-night/"><img src="unwrapping-the-night/ogp.jpg" alt="Unwrapping the Night" width="160"></a> | **UNWRAPPING THE NIGHT** | WebGL 2 | [開く](https://yoshi-visuals.github.io/dioramas/unwrapping-the-night/) | [unwrapping-the-night/](./unwrapping-the-night/) |
 | 04 | <a href="https://yoshi-visuals.github.io/dioramas/the-traveling-pond/"><img src="the-traveling-pond/ogp.jpg" alt="The Traveling Pond" width="160"></a> | **THE TRAVELING POND** | WebGL 2 | [開く](https://yoshi-visuals.github.io/dioramas/the-traveling-pond/) | [the-traveling-pond/](./the-traveling-pond/) |
 | 05 | <a href="https://yoshi-visuals.github.io/dioramas/the-quiet-fold/"><img src="the-quiet-fold/ogp.jpg" alt="The Quiet Fold" width="160"></a> | **THE QUIET FOLD** | WebGL 2 | [開く](https://yoshi-visuals.github.io/dioramas/the-quiet-fold/) | [the-quiet-fold/](./the-quiet-fold/) |
+| 06 | <a href="https://yoshi-visuals.github.io/dioramas/borrowed-mountains/"><img src="borrowed-mountains/ogp.jpg" alt="Borrowed Mountains" width="160"></a> | **BORROWED MOUNTAINS** | WebGL 2 | [開く](https://yoshi-visuals.github.io/dioramas/borrowed-mountains/) | [borrowed-mountains/](./borrowed-mountains/) |
 
 ## 操作方法
 
